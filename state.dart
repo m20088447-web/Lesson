@@ -30,6 +30,7 @@ class AppState extends ChangeNotifier {
   List<Subject> subjects = [];
   String username = '';
   String password = '';
+  bool loginDone = false;
   late SharedPreferences _prefs;
   int _counter = 0;
 
@@ -39,6 +40,7 @@ class AppState extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     username = _prefs.getString('streamable_user') ?? '';
     password = _prefs.getString('streamable_pass') ?? '';
+    loginDone = _prefs.getBool('login_done') ?? false;
     final raw = _prefs.getString('library');
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -57,6 +59,13 @@ class AppState extends ChangeNotifier {
       'library',
       jsonEncode(subjects.map((s) => s.toJson()).toList()),
     );
+  }
+
+  /// يُستدعى من شاشة الدخول الأولى (مع الحساب أو بدونه).
+  void completeLogin(String u, String p) {
+    loginDone = true;
+    _prefs.setBool('login_done', true);
+    setCredentials(u, p);
   }
 
   void setCredentials(String u, String p) {

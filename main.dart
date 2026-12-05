@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'state.dart';
 import 'ui/home.dart';
+import 'ui/login.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +26,15 @@ class LessonsApp extends StatelessWidget {
       // واجهة عربية من اليمين لليسار
       builder: (context, child) =>
           Directionality(textDirection: TextDirection.rtl, child: child!),
-      home: const HomeScreen(),
+      home: const _Gate(),
     );
   }
+}
+
+/// يعرض شاشة الدخول أول مرة فقط، ثم الشاشة الرئيسية.
+class _Gate extends StatelessWidget {
+  const _Gate();
+  @override
+  Widget build(BuildContext context) =>
+      AppScope.of(context).loginDone ? const HomeScreen() : const LoginScreen();
 }
