@@ -21,6 +21,12 @@ jobs:
           channel: stable
           cache: true
 
+      # يفك ملف project.b64 (كل ملفات التطبيق في ملف واحد) في مكانها الصحيح
+      - name: Unpack project
+        run: |
+          base64 -d project.b64 | tar xz
+          ls -R lib test | head -40
+
       # اختبار منطق قراءة الروابط وجلب العناوين (Dart خالص)
       - name: Core logic tests
         run: |
@@ -42,12 +48,7 @@ jobs:
           sed -i 's#android:label="[^"]*"#android:label="منصتي التعليمية"#' "$M"
 
       - run: flutter pub get
-
-      - name: Build APK
-        env:
-          STREAMABLE_USER: ${{ secrets.STREAMABLE_USER }}
-          STREAMABLE_PASS: ${{ secrets.STREAMABLE_PASS }}
-        run: flutter build apk --release --dart-define=STREAMABLE_USER="$STREAMABLE_USER" --dart-define=STREAMABLE_PASS="$STREAMABLE_PASS"
+      - run: flutter build apk --release
 
       - uses: actions/upload-artifact@v4
         with:
